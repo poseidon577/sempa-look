@@ -15,6 +15,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 README = (ROOT / "README.md").read_text()
+# The detailed reference sections moved out of the README into this file.
+TECH = (ROOT / "docs" / "technical_overview.md").read_text()
 
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 
@@ -41,23 +43,39 @@ def test_local_links_resolve(doc):
     assert not missing, f"{doc} links to missing files: {missing}"
 
 
-def test_summary_at_top_covers_reproduced_new_and_gaps():
-    summary = README[: README.index("\n# Research Question")]
-    assert "## Summary" in summary
+def test_readme_tells_the_story_in_order():
+    headings = [
+        "## TL;DR",
+        "## Contents",
+        "## 1. The problem and the paper",
+        "## 2. Semester timeline",
+        "## 3. Reproduction: our numbers against the paper's",
+        "## 4. Where the paper's claims are weaker than stated",
+        "## 5. New work: CASA, channel-aware aggregation",
+        "## 6. How we kept it honest",
+        "## 7. How to reproduce",
+        "## 8. Next steps",
+    ]
+    positions = [README.index(h) for h in headings]
+    assert positions == sorted(positions)
+
+
+def test_readme_covers_reproduced_new_and_gaps():
     for needle in [
         "all-mpnet-base-v2",
-        "**Reproduced.**",
-        "**New in this repository.**",
-        "CASA",
-        "PR #8",
-        "PR #10",
-        "**Not matched.**",
+        "### What matches",
+        "### What does not match",
         "Random PA at 6 dB",
         "Fig. 3",
         "Fig. 13",
-        "**Not attempted.**",
+        "**Not attempted:**",
+        "CASA",
+        "PR #8",
+        "PR #10",
+        "PR #12",
+        "### Honest limits of CASA",
     ]:
-        assert needle in summary, needle
+        assert needle in README, needle
 
 
 def test_summary_numbers_match_reproduction_table():
@@ -68,7 +86,7 @@ def test_summary_numbers_match_reproduction_table():
 
 
 def test_current_encoder_is_mpnet():
-    body = section(README, "Current Encoder")
+    body = section(TECH, "Current Encoder")
     first_block = re.search(r"```text\n(.*?)```", body, re.S).group(1)
     assert "all-mpnet-base-v2" in first_block
     assert "MiniLM" not in first_block
@@ -87,7 +105,7 @@ def test_every_reported_config_and_result_uses_mpnet():
 
 
 def test_repo_tree_has_no_planned_markers_and_lists_real_dirs():
-    body = section(README, "Repository Structure")
+    body = section(TECH, "Repository Structure")
     assert "planned" not in body.lower()
     for name in ["configs/", "results/", "docs/", "scripts/", "tests/", "Makefile"]:
         assert name in body, name
@@ -97,7 +115,7 @@ def test_repo_tree_has_no_planned_markers_and_lists_real_dirs():
 
 
 def test_stage2_checklist_is_complete():
-    body = section(README, "Stage 2 — Algorithmic Validation")
+    body = section(TECH, "Stage 2 — Algorithmic Validation")
     checklist = re.search(r"```text\n(.*?)```", body, re.S).group(1)
     assert "[ ]" not in checklist
     assert "[x] SemPA-GBeam" in checklist and "[x] MCTS-UCT" in checklist
@@ -106,7 +124,7 @@ def test_stage2_checklist_is_complete():
 
 
 def test_results_tree_paths_exist():
-    body = section(README, "Results")
+    body = section(TECH, "Results")
     tree = re.search(r"```text\n(results/.*?)```", body, re.S).group(1)
     for path in [
         "results/stage2/acceptance.csv",
@@ -161,3 +179,11 @@ def test_makefile_scripts_and_modules_exist():
 
 def test_readme_code_fences_are_balanced():
     assert README.count("```") % 2 == 0
+    assert TECH.count("```") % 2 == 0
+
+
+def test_readme_casa_numbers_trace_to_channel_docs():
+    # Each CASA number quoted in the README must appear in the merged write-up.
+    text = (ROOT / "docs" / "channel_aware.md").read_text() + (ROOT / "docs" / "limitations.md").read_text()
+    for value in ["85–92%", "+0.040", "8.1%", "1.5–2.3×", "1.1–1.45×", "+0.0388", "+0.0264", "+0.0148", "2.4–3.3×", "+5.81%", "+2.55%", "+0.72%"]:
+        assert value.replace("%", "") in text.replace(" %", "%").replace("%", ""), value
