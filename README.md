@@ -1,4 +1,4 @@
-# sempa-look: reproducing SemPA-Look, and making it work on real channels
+# SemPa-look: reproducing SemPA-Look, and making it work on real channels
 
 **Semester project, Autumn 2026.** An independent, test-backed reproduction of the IEEE Transactions on Communications paper *Low-Complexity Semantic Packet Aggregation for Token Communication via Lookahead Search* (Lee, Park, Choi, Park, 2026), a review of where its claims are weaker than stated, and a new channel-aware method (**CASA**) for channels whose packet losses come in bursts.
 
