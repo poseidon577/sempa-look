@@ -1,4 +1,4 @@
-| Figure | Quantity | Setting | Paper | Ours | Difference | Paper value from |
+| Figure | Quantity | Parameters | Paper | Ours | Difference | Paper value from |
 |---|---|---|---:|---:|---:|---|
 | Fig. 6a | SemPA-Look ATS gain over Random PA at 6 dB | COCO, K=8, M=4, P=10, k=4 | +14.32% | +5.81% | -8.51 pp | text/table |
 | Fig. 6a | SemPA-Look ATS gain over no packetization at 6 dB | COCO, K=8, M=4 | +24.00% | +22.22% | -1.78 pp | text/table |
