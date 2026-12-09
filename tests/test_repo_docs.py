@@ -70,9 +70,8 @@ def test_readme_covers_reproduced_new_and_gaps():
         "Fig. 13",
         "**Not attempted:**",
         "CASA",
-        "PR #8",
-        "PR #10",
-        "PR #12",
+        "### Robustness checks",
+        "docs/paper/casa.pdf",
         "### Honest limits of CASA",
     ]:
         assert needle in README, needle
@@ -184,6 +183,6 @@ def test_readme_code_fences_are_balanced():
 
 def test_readme_casa_numbers_trace_to_channel_docs():
     # Each CASA number quoted in the README must appear in the merged write-up.
-    text = (ROOT / "docs" / "channel_aware.md").read_text() + (ROOT / "docs" / "limitations.md").read_text()
+    text = (ROOT / "docs" / "channel_aware.md").read_text() + (ROOT / "docs" / "limitations.md").read_text() + TECH
     for value in ["85–92%", "+0.040", "8.1%", "1.5–2.3×", "1.1–1.45×", "+0.0388", "+0.0264", "+0.0148", "2.4–3.3×", "+5.81%", "+2.55%", "+0.72%"]:
         assert value.replace("%", "") in text.replace(" %", "%").replace("%", ""), value
