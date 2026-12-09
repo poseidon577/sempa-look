@@ -4,7 +4,7 @@
 
 ## TL;DR
 
-We rebuilt the paper from its text alone (no code was released), with the paper's encoder (`all-mpnet-base-v2`), exact ATS over all 2^N loss patterns and the paper's BPSK/AWGN channel. **Most of about 70 compared numbers land within 1–2 % of the paper** (for example Table V: 0.6316 / 0.8778 / 0.9705 against the paper's 0.6206 / 0.8716 / 0.9696). **Three results do not reproduce**, and they are the ones behind the paper's largest headline gains: with our baseline, SemPA-Look's gain over Random PA at 6 dB is +5.8 %, not +14.3 %. The paper assumes every packet is lost independently. On bursty and fading channels at the same average loss rate, **SemPA-Look keeps as little as 1 % of the attainable gain. Our method CASA keeps 85–92 % on every channel tested** and beats SemPA-Look by up to +0.040 ATS (+8.1 %), with every 95 % confidence interval above zero. A workshop paper draft on CASA is written ([PR #12](https://github.com/poseidon577/sempa-look/pull/12), in review).
+We rebuilt the paper from its text alone (no code was released), with the paper's encoder (`all-mpnet-base-v2`), exact ATS over all 2^N loss patterns and the paper's BPSK/AWGN channel. **Most of about 70 compared numbers land within 1–2 % of the paper** (for example Table V: 0.6316 / 0.8778 / 0.9705 against the paper's 0.6206 / 0.8716 / 0.9696). **Three results do not reproduce**, and they are the ones behind the paper's largest headline gains: with our baseline, SemPA-Look's gain over Random PA at 6 dB is +5.8 %, not +14.3 %. The paper assumes every packet is lost independently. On bursty and fading channels at the same average loss rate, **SemPA-Look keeps as little as 1 % of the attainable gain. Our method CASA keeps 85–92 % on every channel tested** and beats SemPA-Look by up to +0.040 ATS (+8.1 %), with every 95 % confidence interval above zero. A workshop paper draft on CASA is written ([docs/paper/casa.pdf](docs/paper/casa.pdf)).
 
 ## Contents
 
@@ -36,18 +36,18 @@ A message of K tokens is cut into N = K/M groups of M tokens, one group per pack
 
 ## 2. Semester timeline
 
-| When (2026) | Stage | What it delivered | Where |
-|---|---|---|---|
-| Sep 13–14 | **Stages 0–1: foundation** | Package layout, data structures, partition enumeration, packet reconstruction, cached and batched sentence encoder, ATS and WTS metrics | `src/sempalab/` |
-| Sep 14–18 | **Stage 2: algorithms** | Full Search, Random PA, no packetization, greedy TSS / RSS, SemPA-Look, genetic algorithm | `src/sempalab/algorithms/` |
-| Oct 22 | **Stage 2 acceptance gate** | 100 COCO captions, K=8, M=4: SemPA-Look within **0.24 / 0.65 / 0.98 %** of Full Search at p = 0.1 / 0.3 / 0.5 (target 3 %), with 20 encoder calls against 140 | PRs #1, #4, #5 |
-| Oct 22 | **Stage 3: communication system** | BPSK, AWGN, hard decisions, packet-error model checked against Monte-Carlo simulation, batch aggregation, YAML experiment runner | PR #2 |
-| Oct 22 | **Stage 4: paper reproduction** | MS-COCO and WikiHow, MPNet, Figs. 6–13 and Tables II, III, V; first CI workflow | PR #6 |
-| Oct 22–23 | **Limitations review** + subword reproduction | Where the paper's claims are weaker than stated, ranked novelty directions | PR #7, [docs/limitations.md](docs/limitations.md) |
-| Oct 23 | **Extension: CASA** | Channel-aware aggregation for bursty and fading channels | PR #8, [docs/channel_aware.md](docs/channel_aware.md) |
-| Nov 13–14 | **Stronger baselines** | SemPA-GBeam and MCTS-UCT; interleaver-seeded swap search; interleaver depth sweep with delay accounting; WikiHow K = 48 and 60 | PRs #9, #10 |
-| Nov 20 | **Repository cleanup** | Summary, Makefile, related-work map, documentation consistency tests | PR #11 |
-| Nov 21 | **Workshop paper (in review)** | Novelty check, estimated channel law, BERTScore, 60 messages at K = 48 and 60, 11-page draft | [PR #12](https://github.com/poseidon577/sempa-look/pull/12) |
+| Stage | What it delivered | Where |
+|---|---|---|
+| **Stages 0–1: foundation** | Package layout, data structures, partition enumeration, packet reconstruction, cached and batched sentence encoder, ATS and WTS metrics | `src/sempalab/` |
+| **Stage 2: algorithms** | Full Search, Random PA, no packetization, greedy TSS / RSS, SemPA-Look, genetic algorithm | `src/sempalab/algorithms/` |
+| **Stage 2 acceptance gate** | 100 COCO captions, K=8, M=4: SemPA-Look within **0.24 / 0.65 / 0.98 %** of Full Search at p = 0.1 / 0.3 / 0.5 (target 3 %), with 20 encoder calls against 140 | `results/stage2/` |
+| **Stage 3: communication system** | BPSK, AWGN, hard decisions, packet-error model checked against Monte-Carlo simulation, batch aggregation, YAML experiment runner | `src/sempalab/channel/`, `configs/` |
+| **Stage 4: paper reproduction** | MS-COCO and WikiHow, MPNet, Figs. 6–13 and Tables II, III, V; first CI workflow | `results/stage4/`, [docs/reproduction.md](docs/reproduction.md) |
+| **Limitations review** + subword reproduction | Where the paper's claims are weaker than stated, ranked novelty directions | [docs/limitations.md](docs/limitations.md) |
+| **Extension: CASA** | Channel-aware aggregation for bursty and fading channels | [docs/channel_aware.md](docs/channel_aware.md) |
+| **Stronger baselines** | SemPA-GBeam and MCTS-UCT; interleaver-seeded swap search; interleaver depth sweep with delay accounting; WikiHow K = 48 and 60 | `src/sempalab/algorithms/`, `results/channel/` |
+| **Repository cleanup** | Summary, Makefile, related-work map, documentation consistency tests | `Makefile`, [docs/related_work.md](docs/related_work.md) |
+| **Workshop paper** | Novelty check, estimated channel law, BERTScore, 60 messages at K = 48 and 60, 11-page draft | [docs/paper/casa.pdf](docs/paper/casa.pdf) |
 
 ---
 
@@ -133,15 +133,15 @@ The black dashed line is the exhaustive channel-aware oracle; CASA (orange) trac
 
 ### Robustness checks
 
-| Check | Result | Status |
-|---|---|---|
-| **Different encoder** (scores re-computed with MiniLM and BGE-small) | CASA's gain over SemPA-Look stays positive with CIs above zero: +0.0388 (MPNet), +0.0264 (MiniLM), +0.0148 (BGE-small) at N=6, ρ=0.6, p=0.5 | Merged (PR #8) |
-| **Longer messages** (WikiHow K = 24, 48, 60) | At K = 48 and 60, CASA beats SemPA-Look by +0.06 to +0.08 ATS at p = 0.5 and needs 2.4–3.3× fewer encoder calls than swap search | Merged (PR #10) |
-| **Stronger blind baseline** (swap search seeded from an interleaver) | Within 0.002 ATS of random-start swap search; does not close the gap | Merged (PR #10) |
-| **Packet interleaving** (the classical fix, costs delay) | SemPA-Look needs a 1.5–2.3× deeper interleaver to match CASA; the best blind search with slot order needs 1.1–1.45× | Merged (PR #10) |
-| **Estimated channel law** (CASA designed from observed packets, not the true law) | A Gilbert model fitted to 100 packets stays within 0.001 ATS of the true-law design on Gilbert channels; on slow fading it has a flat bias (84–87 % vs 92 %), removed by an empirical law from about 1,000 packets | PR #12 |
-| **Different kind of metric** (BERTScore F1) | Gains over SemPA-Look and swap search hold at full size (up to +0.050); **but** the exhaustive independent-loss partition is ahead of CASA by up to 0.016 under BERTScore | PR #12 |
-| **More messages at K = 48 and 60** (60 each, was 30 and 20) | Conclusions unchanged, CIs tighter | PR #12 |
+| Check | Result |
+|---|---|
+| **Different encoder** (scores re-computed with MiniLM and BGE-small) | CASA's gain over SemPA-Look stays positive with CIs above zero: +0.0388 (MPNet), +0.0264 (MiniLM), +0.0148 (BGE-small) at N=6, ρ=0.6, p=0.5 |
+| **Longer messages** (WikiHow K = 24, 48, 60) | At K = 48 and 60, CASA beats SemPA-Look by +0.06 to +0.08 ATS at p = 0.5 and needs 2.4–3.3× fewer encoder calls than swap search |
+| **Stronger blind baseline** (swap search seeded from an interleaver) | Within 0.002 ATS of random-start swap search; does not close the gap |
+| **Packet interleaving** (the classical fix, costs delay) | SemPA-Look needs a 1.5–2.3× deeper interleaver to match CASA; the best blind search with slot order needs 1.1–1.45× |
+| **Estimated channel law** (CASA designed from observed packets, not the true law) | A Gilbert model fitted to 100 packets stays within 0.001 ATS of the true-law design on Gilbert channels; on slow fading it has a flat bias (84–87 % vs 92 %), removed by an empirical law from about 1,000 packets |
+| **Different kind of metric** (BERTScore F1) | Gains over SemPA-Look and swap search hold at full size (up to +0.050); **but** the exhaustive independent-loss partition is ahead of CASA by up to 0.016 under BERTScore |
+| **More messages at K = 48 and 60** (60 each, was 30 and 20) | Conclusions unchanged, CIs tighter |
 
 ![Interleaver depth vs ATS](results/channel/figures/coco_k12_stride_p0.3.png)
 
@@ -151,9 +151,9 @@ The black dashed line is the exhaustive channel-aware oracle; CASA (orange) trac
 * At low loss (p ≈ 0.1), CASA only ties a strong swap-search baseline, and at K ≥ 48 under independent losses it is slightly behind (−0.004).
 * Its edge over the exhaustively searched channel-blind partition depends on the metric: it holds under three sentence encoders and reverses under BERTScore.
 
-### Novelty check and workshop paper (PR #12, in review)
+### Novelty check and workshop paper
 
-A literature search ([related-work verdict](https://github.com/poseidon577/sempa-look/blob/claude/project-thread-ec30ux/docs/related_work.md#verdict-for-casa)) found no paper that chooses token grouping or packet order by optimising a semantic objective against the joint loss law of a channel with memory. "Burst-aware token packetisation" by random or round-robin interleaving already exists, so the claim is narrowed to that. The 11-page IEEEtran draft is [docs/paper/casa.pdf](https://github.com/poseidon577/sempa-look/blob/claude/project-thread-ec30ux/docs/paper/casa.pdf) on the PR branch.
+A literature search ([related-work verdict](docs/related_work.md#verdict-for-casa)) found no paper that chooses token grouping or packet order by optimising a semantic objective against the joint loss law of a channel with memory. "Burst-aware token packetisation" by random or round-robin interleaving already exists, so the claim is narrowed to that. The 11-page IEEEtran draft is [docs/paper/casa.pdf](docs/paper/casa.pdf).
 
 ---
 
@@ -162,7 +162,7 @@ A literature search ([related-work verdict](https://github.com/poseidon577/sempa
 * **One encoder for every reported number.** MPNet, as in the paper; a test checks that every committed result config uses it. MiniLM was only used for quick development runs.
 * **Results are files, not screenshots.** Every number in this README traces to a CSV or JSON under `results/`, and the paper-vs-ours table is generated by a script.
 * **Frozen evaluation sets** and fixed seeds; paired comparisons with bootstrap 95 % CIs.
-* **Tests for every step** (about 40 test files), run in CI on every PR, plus documentation consistency checks.
+* **Tests for every step** (about 40 test files), run in CI on every change, plus documentation consistency checks.
 * **Assumptions written down** where the paper is silent: [docs/assumptions.md](docs/assumptions.md).
 * **Unexplained gaps reported as unexplained**, not tuned away.
 
@@ -186,7 +186,7 @@ COCO captions: `bash scripts/get_coco_captions.sh`. WikiHow: put `wikihowAll.csv
 
 ## 8. Next steps
 
-1. **Review and merge the workshop paper** ([PR #12](https://github.com/poseidon577/sempa-look/pull/12)), then pick a venue and submit.
+1. **Submit the workshop paper** ([docs/paper/casa.pdf](docs/paper/casa.pdf)): pick a venue and submit.
 2. **Recovery-aware receiver** (direction 1 in [docs/limitations.md](docs/limitations.md)): let the receiver predict lost tokens, and optimise grouping for what it cannot predict. It fits CASA's framework as another survival law.
 3. **Channels that drift over time**, and estimating the law from delayed ACK/NACK feedback (untested so far).
 4. **Larger samples at K = 48 and 60** for the encoder re-scores and the interleaver-seeded baseline, which still use the first 30 and 20 messages.
